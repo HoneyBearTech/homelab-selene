@@ -18,6 +18,13 @@ All notable changes to homelab-selene are documented here. The format follows
 
 - Renovate merges its pull requests once every required check has passed, after a three-day wait for new
   versions; USAS stays manual.
+- USAS 0.9.0 (from 0.8.1): the Defaults and Run pages show the SSH keys a run will put on the servers and a real
+  run needs **These are my keys** ticked; fleet updates hand a cluster's API address to another server before
+  rebooting its holder; refreshed OS and k3s catalogs. It adds `/data/keys/servers.json` (fingerprints only) and
+  rewrites nothing else in `/data`; the container's user, port and health check are the same.
+- USAS's repository is now `HoneyBearTech/usas`, and 0.9.0 is the first image signed by its release workflow
+  under that name: the cosign checks in [upgrading.md](docs/upgrading.md#upgrading-usas) and
+  [verifying-releases.md](docs/verifying-releases.md) accept either name.
 - USAS 0.8.1 (from 0.8.0): a Kubernetes cluster's servers may mix OS families (kube-vip runs per server), the
   Servers page has Extra disks and Spread group fields, new VMs are tagged with their Proxmox node, and VMs are
   created one at a time. The container's user, port, `/data` layout and health check are the same.
