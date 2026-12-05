@@ -34,7 +34,7 @@ services:
     <<: *hardened
     # Updated by hand, never auto-merged: a new USAS can change how it creates VMs and what its baseline does to
     # them. Check the release's signature before bumping it (docs/upgrading.md).
-    image: honeybeartech/ubuntu-server-auto-setup:0.8.1@sha256:d3a943765d30f39e497df5668807a6236b4f2e0912b4ebb79b313440c0424079
+    image: honeybeartech/ubuntu-server-auto-setup:0.9.0@sha256:48130abc714b4a1ef629000205f0d582ea8ba2e2c30decd1fd6c4a9767ef6e76
     container_name: usas
     restart: unless-stopped
     # It runs as uid 10001 and writes only to /data and these tmpfs, as in USAS's own compose file.

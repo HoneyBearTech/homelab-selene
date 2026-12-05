@@ -78,7 +78,7 @@ describes:
 ```sh
 digest=$(docker compose config --images | sed -n 's|.*ubuntu-server-auto-setup:.*@||p')
 cosign verify "docker.io/honeybeartech/ubuntu-server-auto-setup@$digest" \
-  --certificate-identity-regexp '^https://github\.com/HoneyBearTech/ubuntu-server-auto-setup/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github\.com/HoneyBearTech/(usas|ubuntu-server-auto-setup)/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
