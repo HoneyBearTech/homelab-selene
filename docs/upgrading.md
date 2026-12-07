@@ -83,7 +83,7 @@ it by hand (or bumps the image in a pull request of their own). Renovate merges 
 
    ```sh
    cosign verify docker.io/honeybeartech/ubuntu-server-auto-setup@sha256:<digest> \
-     --certificate-identity-regexp '^https://github\.com/HoneyBearTech/ubuntu-server-auto-setup/\.github/workflows/release\.yml@refs/tags/v' \
+     --certificate-identity-regexp '^https://github\.com/HoneyBearTech/(usas|ubuntu-server-auto-setup)/\.github/workflows/release\.yml@refs/tags/v' \
      --certificate-oidc-issuer https://token.actions.githubusercontent.com
    ```
 
