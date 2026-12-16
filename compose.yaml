@@ -112,7 +112,7 @@ services:
   # listing and inspecting containers, and restarting or stopping them (CONTAINERS, ALLOW_RESTARTS). Creating,
   # starting or deleting containers, exec, images, volumes and every other POST are refused.
   socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.7@sha256:4e5e59efd3338205561c54262581992036e5a36ccca97d487b1d4ec41f9adc58
+    image: lscr.io/linuxserver/socket-proxy:3.4.7@sha256:18289eeb306e8e3b70901ffec23eafbb318d73b4514d0bd737dbfc7c5b4fe506
     <<: *hardened
     container_name: socket-proxy
     restart: unless-stopped
