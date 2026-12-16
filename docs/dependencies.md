@@ -40,25 +40,26 @@ Each release carries a CycloneDX SBOM listing every service's image and digest
 
 ## Tracking dependencies
 
-- **Renovate** ([`renovate.json`](../renovate.json)) proposes updates before 6am on Monday in
-  `America/Chicago`. Its managers cover Compose at the root, both `requirements-dev.in` and
-  `requirements-dev.txt` at the root, GitHub Actions, GitLab CI images and the busybox assignment in
-  `scripts/lib.sh`. This retains the former Dependabot docker-compose `/`, pip `/` and github-actions `/`
-  coverage, including the recommended grouping for the CodeQL action family.
+- **Renovate** ([`renovate.json`](../renovate.json)) proposes updates all day on Monday in `America/Chicago` (it runs
+  only every few hours, or once a day, so a shorter window can pass without a run). Its managers cover Compose at the
+  root, both `requirements-dev.in` and `requirements-dev.txt` at the root, GitHub Actions, GitLab CI images and the
+  busybox assignment in `scripts/lib.sh`. This retains the former Dependabot docker-compose `/`, pip `/` and
+  github-actions `/` coverage, including the recommended grouping for the CodeQL action family.
 - **Minor and patch updates are grouped** into one proposal. Major updates remain separate and add the `major`
   label to the global `dependencies` label. Digest updates remain enabled outside the minor/patch group;
   existing image pins are preserved. Vulnerability alerts carry `security`, and OSV alerts are enabled.
-- **Renovate merges updates once every required check has passed**, including major updates and digest-only
-  image rebuilds: it turns on GitHub's auto-merge for its pull requests, which are squash-merged when CI with the
-  Compose policy check and smoke test, CodeQL, dependency review and DCO have passed. Nothing skips a check, and a
-  failing update stays open for the maintainer. The retained Dependabot auto-merge workflow only acts on
-  Dependabot's pull requests, not on Renovate's.
+- **Renovate merges updates once every required check has passed**, including digest-only image rebuilds: it turns on
+  GitHub's auto-merge for its pull requests, which are squash-merged when CI with the Compose policy check and smoke
+  test, CodeQL, dependency review and DCO have passed. Nothing skips a check, and a failing update stays open for the
+  maintainer. The retained Dependabot auto-merge workflow only acts on Dependabot's pull requests, not on Renovate's.
 - **A new version waits three days after its release** (`minimumReleaseAge`), so a release that is pulled or fixed
   within days doesn't reach the server. Fixes for vulnerability alerts and image rebuilds (a new digest under the
   same tag) skip the wait: Docker Hub dates a rebuild by the tag's last push, so a tag rebuilt about weekly would
   never get through the Monday-only schedule. A version from a registry that reports no release date isn't held
   back either.
-- **USAS is the exception and is merged by hand**: its pull requests (rebuilds included) stay open for the
+- **A new major version of a Compose image waits for the maintainer**: Renovate opens its pull request and never
+  merges it. Majors of the tools, Actions and CI images still merge automatically.
+- **USAS is never merged by Renovate either**: its pull requests (rebuilds included) stay open for the
   maintainer, who reads the release notes, verifies the image's cosign signature by pinned digest and takes a
   backup ([upgrading.md](upgrading.md#upgrading-usas)). The rule is in `renovate.json`. It gets its own pull
   request, so the weekly group still merges.

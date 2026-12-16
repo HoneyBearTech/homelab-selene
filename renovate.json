@@ -5,7 +5,7 @@
     ":dependencyDashboard"
   ],
   "schedule": [
-    "before 6am on monday"
+    "* * * * 1"
   ],
   "timezone": "America/Chicago",
   "labels": [
@@ -19,7 +19,7 @@
     ]
   },
   "description": [
-    "Renovate proposes every update and merges it once every required check has passed, after a 3-day wait (docs/dependencies.md). A merge deploys: the server's pull agent applies main within minutes."
+    "Renovate proposes every update and merges it once every required check has passed, after a 3-day wait, except what the rules below keep for the maintainer (docs/dependencies.md). A merge deploys: the server's pull agent applies main within minutes."
   ],
   "automerge": true,
   "automergeType": "pr",
@@ -92,6 +92,16 @@
       ],
       "automerge": false,
       "groupName": null
+    },
+    {
+      "description": "A new major version of an app image can migrate its data one way, and a merge deploys it: Renovate opens the pull request and the maintainer merges it, after reading the release notes and taking a backup.",
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
     }
   ]
 }
