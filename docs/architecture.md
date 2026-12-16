@@ -63,9 +63,9 @@ The pull agent below is externally supplied; this repository does not install or
 2. CI resolves the Compose file, runs the policy check and the smoke test; the maintainer reads the service's
    release notes. For USAS, the maintainer also checks the new image's signature by digest
    ([upgrading.md](upgrading.md#upgrading-usas)).
-3. After every required check passes, Renovate squash-merges its pull request (minor, patch, major and
-   digest-only updates alike, after a three-day wait for new versions). USAS is the exception: the maintainer
-   squash-merges it by hand, taking a backup before the merge.
+3. After every required check passes, Renovate squash-merges its pull request (digest-only updates
+   included, after a three-day wait for new versions). USAS and new major versions of the other images are the
+   exceptions: the maintainer squash-merges them by hand, taking a backup before the merge.
 4. Within about 90 seconds the pull agent on the host sees `main` move, fast-forwards its checkout and runs
    `docker compose pull && docker compose up -d --remove-orphans --wait`
    ([upgrading.md](upgrading.md#following-main)). A rollback is a revert pull request, deployed the same way.
