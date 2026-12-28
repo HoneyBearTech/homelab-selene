@@ -320,11 +320,15 @@ else
   for target in "${targets[@]}"; do
     IFS=$'\t' read -r service mount <<<"$target"
     id=$(compose ps --quiet "$service")
+    # Collected before the greps below, so that a command that fails isn't taken for its output.
+    destinations=$(docker inspect --format '{{range .Mounts}}{{.Destination}}{{"\n"}}{{end}}' "$id") ||
+      fail "couldn't inspect $service's mounts"
+    mounts=$(data_mounts "$id") || fail "couldn't list $service's data mounts"
     if [ -z "$moved" ] && [ -n "$config_root" ] && [ "$service" != "$follow_leader" ] &&
       [ -z "$(left_out "$id" "$mount")" ] &&
-      ! grep -q '^/run/secrets/' <<<"$(docker inspect --format '{{range .Mounts}}{{.Destination}}{{"\n"}}{{end}}' "$id")" &&
+      ! grep -q '^/run/secrets/' <<<"$destinations" &&
       [ "$(data_mounts "$id" | awk -F '\t' -v p="$config_root/$service/" 'index($2, p) == 1' | wc -l)" -eq 1 ] &&
-      grep -qxF -- "$mount"$'\t'"$config_root/$service/config" <<<"$(data_mounts "$id")"; then
+      grep -qxF -- "$mount"$'\t'"$config_root/$service/config" <<<"$mounts"; then
       moved=$service
       moved_mount=$mount
     fi
@@ -448,7 +452,8 @@ if $has_autoheal; then
   done
   [ "$(docker inspect --format '{{.State.StartedAt}}' "$test_id")" != "$started" ] ||
     fail "autoheal didn't restart the unhealthy container within 2 minutes"
-  grep -q "found to be unhealthy" <<<"$(compose logs --no-color autoheal)" || fail "autoheal didn't log the restart"
+  autoheal_log=$(compose logs --no-color autoheal) || fail "couldn't read autoheal's logs"
+  grep -q "found to be unhealthy" <<<"$autoheal_log" || fail "autoheal didn't log the restart"
   compose up --detach --wait --wait-timeout 60 autoheal-test
   echo "autoheal restarted the unhealthy container through socket-proxy, and it's healthy again"
 fi
