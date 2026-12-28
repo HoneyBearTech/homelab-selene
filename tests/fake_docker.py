@@ -1,10 +1,12 @@
-"""A stand-in for the `docker` CLI, enough of it for scripts/backup.sh, for tests/test_backup_stop.py.
+"""A stand-in for the `docker` CLI, enough of it for scripts/backup.sh and scripts/restore.sh, for
+tests/test_backup_stop.py and tests/test_restore_skip.py.
 
 The stack is in the JSON file $FAKE_DOCKER_STATE: its services, each `running`, `exited` or `dying` (a stop failed and
 the container exits at `exits_at`, a time.time() value), plus the services whose stop fails (`fail_stop`: seconds
 until the container exits after all) and that fail to start (`fail_start`). Every service has one data mount,
-/config. `compose stop` and `compose start` are appended to `log` with the container's state at the time, so a test
-can tell whether a start came before or after the container had exited.
+/config, and the labels in the stack's `labels` (name: value; none by default). `compose stop` and `compose start` are
+appended to `log` with the container's state at the time, so a test can tell whether a start came before or after the
+container had exited.
 
 A failed stop behaves as Docker does when a process can't exit (stuck on an NFS write): the command fails, and the
 container keeps running until it exits on its own; `compose start` skips a container that is still running.
@@ -50,6 +52,8 @@ def compose(stack: dict, args: list[str]) -> int:
         print("\n".join(s for s in stack["services"] if state(stack, s) in {"running", "dying"}))
     elif command == "ps":
         print(f"id-{rest[-1]}")
+    elif command == "create":
+        pass  # the containers exist already
     elif command == "stop":
         return stop(stack, rest)
     elif command == "start":
@@ -106,8 +110,10 @@ def inspect(stack: dict, args: list[str]) -> int:
         print("/config")
     elif ".Config.Image" in template:
         print(f"example/{service}:1")
+    elif ".Config.Labels" in template:
+        print(stack.get("labels", {}).get(template.split('"')[1], ""))
     else:
-        print()  # no labels, no networks
+        print()  # no networks
     return 0
 
 
