@@ -39,6 +39,13 @@ All notable changes to homelab-selene are documented here. The format follows
   ones still read until 1.0. Its scheduled update runs keep a run record and an `ansible-playbook` process, as the
   web UI's runs do, so the scheduled backup waits for them too.
 
+### Fixed
+
+- The scripts no longer pipe a listing into `grep -q` while `pipefail` is on, which the updated shell checker
+  (ShellCheck 0.12) flags as a race: a listing cut off early could count as a failed command. The smoke test's checks
+  could be hit by it; the restore check for folders that backups skip already ignored such a failure, and now has
+  tests.
+
 ## [0.1.0] - 2026-10-26
 
 ### Added

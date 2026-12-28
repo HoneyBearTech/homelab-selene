@@ -18,7 +18,7 @@ smoke_check() {
     if out=$(BACKUP_ENV_FILE=$work/busy.env "$root/scripts/scheduled-backup.sh" 2>&1); then
       fail "the scheduled backup ran while $1"
     fi
-    echo "$out" | grep -q "still busy" || fail "the scheduled backup didn't say it waited while $1: $out"
+    grep -q "still busy" <<<"$out" || fail "the scheduled backup didn't say it waited while $1: $out"
     [ ! -e "$work/busy-backups" ] || [ -z "$(ls -A "$work/busy-backups")" ] || fail "a backup was taken while $1"
     [ "$(docker inspect --format '{{.State.StartedAt}}' "$id")" = "$started" ] || fail "USAS was stopped while $1"
     echo "The scheduled backup waited and left USAS running while $1"

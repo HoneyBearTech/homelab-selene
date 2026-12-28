@@ -4,6 +4,28 @@ Why things are the way they are: each entry gives the decision, the reason and
 what was turned down. Newest first. What shipped is in the [pass
 map](pass-map.md).
 
+## 2026-12-28: fix `main` first, and let Renovate carry the checker update
+
+Job `selene-grep-race` (plan #50).
+
+**Decision.** Renovate's #46 failed on ShellCheck 0.12's new warning (SC2337). We fixed the
+flagged lines on `main` and left #46 to Renovate, which refreshes it and merges it once its checks
+pass (socket-proxy 3.4.9 to 3.4.11 deploys then, as the repo already allows). Where the text
+comes from a command, its output is saved with its exit status checked, then searched.
+
+**Why.** #46 also changes workflow files, which the team doesn't push, so a combined branch
+wasn't possible; and the warning points at a real race in the smoke test.
+
+**Turned down.** Holding ShellCheck at 0.11 (hides the race instead of fixing it); `grep -q x <
+<(cmd)` (the command still runs in the background and its failure is ignored).
+
+**Review findings.** The build showed that `restore.sh`'s check never had the race: its listing
+already ignores a cut-off (`label_paths` ends in `|| true`), so the plan's and the first changelog
+wording's "a restore could write into a skipped folder" was corrected. Fixed: the here-string form
+dropped the exit status of the command it searched on three smoke-test lines. Accepted: those
+captures now run for every candidate, which the current stack can't trip (only one target qualifies,
+and each was written to just before).
+
 ## 2026-12-16: Renovate gets all of Monday, and app majors wait
 
 Job `renovate-all-monday`.
