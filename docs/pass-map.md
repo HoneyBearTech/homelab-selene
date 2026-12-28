@@ -4,6 +4,15 @@ A short record of each piece of work on homelab-selene: what shipped, or what a
 review found, and where to look. Newest first. The reasons behind the choices
 are in the [decisions log](decisions-log.md).
 
+## 2026-12-28: `selene-grep-race`
+
+The scripts no longer pipe a listing into `grep -q` while `pipefail` is on, which
+ShellCheck 0.12 (Renovate's #46) flags as a race: 7 lines in `restore.sh`,
+`smoke-test.sh` and `smoke-stack.sh` give `grep` its text directly, and the
+smoke test's three checks that search a command's output now stop if that
+command fails. A new test covers the restore check that refuses folders
+backups skip. Plan #50, work in the pull request for `team/selene-grep-race`.
+
 ## 2026-12-17: `actionlint-ubuntu-26`
 
 `.github/actionlint.yaml` lists `ubuntu-26.04` as an accepted runner name, so
